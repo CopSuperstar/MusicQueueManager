@@ -16,7 +16,7 @@ class Program
         bool running = true;
         while (running)
         {
-            Console.WriteLine("Manipulate the queue:\r\n1. Add in queue\r\n2. Play\r\n3. Shuffle\r\n4. Forward\r\n5. Back");
+            Console.WriteLine("Manipulate the queue:\r\n1. Add in queue\r\n2. Play\r\n3. Shuffle\r\n4. Forward\r\n5. Back\r\n6. Insert after certain song");
             string? input = Console.ReadLine();
             if (!int.TryParse(input, out value)) {
                 Console.WriteLine("wrong input, try a number");
@@ -57,6 +57,19 @@ class Program
                          playingSong = player.MoveBack();
 
                         Console.WriteLine($"{playingSong?.SongTitle} is chosen but is not playing");
+                        PrintQueue(queue);
+                        break;
+                    case 6:
+                        Console.WriteLine("enter the name of the song you want to add");
+                        string? inputnew = Console.ReadLine();
+                        foreach (Song s in allSongs)
+
+                        {
+                            if (s.SongTitle.ToLower() == inputnew?.ToLower())
+                            {
+                                queue.InsertNext(s, player.CurrentNode);
+                            }
+                        }
                         PrintQueue(queue);
                         break;
 
@@ -117,10 +130,19 @@ class Program
 
 class Player
 {
+
     private MusicQueue _queue;
     private LinkedListNode<Song>? _currentNode;
-
-        public Player(MusicQueue queue)
+    public LinkedListNode<Song>? CurrentNode
+    {
+        get
+        {
+            if (_currentNode == null)
+                _currentNode = _queue.First;
+            return _currentNode;
+        }
+    }
+    public Player(MusicQueue queue)
         {
         _queue = queue;
        
@@ -128,6 +150,7 @@ class Player
         }
     public Song? Play()
     {
+        EnsureInitialised();
         if (_currentNode == null)
         {
             _currentNode = _queue.First;
@@ -138,8 +161,15 @@ class Player
         }
         return null;
     }
-    public Song? MoveForward()
+    private void EnsureInitialised()
     {
+        if (_currentNode == null)
+            _currentNode = _queue.First;
+    }
+    public Song? MoveForward()
+
+    {
+        EnsureInitialised();
         if (_currentNode == null)
         {
             _currentNode = _queue.First;
@@ -164,6 +194,7 @@ class Player
     }
     public Song? MoveBack()
     {
+        EnsureInitialised();
         if (_currentNode == null)
         {
             _currentNode = _queue.First;
@@ -204,12 +235,10 @@ class MusicQueue
             currentNode = node; 
         }
     }
-    public void InsertNext(Song song)
+    public void InsertNext(Song song, LinkedListNode<Song>? afterNode)
     {
-        if (currentNode != null)
-        {
-            playlist.AddAfter(currentNode, song);
-        }
+        if (afterNode != null)
+            playlist.AddAfter(afterNode, song);
     }
     public List<Song> PrintAllTitles()
     {
